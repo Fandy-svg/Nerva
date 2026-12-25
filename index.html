@@ -1600,7 +1600,16 @@
           return grey;
       };
 
-      const buildTimelineImage = () => {
+      const buildTimelineImage = (mode = 'light') => {
+          const P = mode === 'light' ? {
+              bg: '#eef2f7', card: '#ffffff', head: '#f1f5f9', label: '#f8fafc', row: '#ffffff', thnRow: 'rgba(254,202,202,0.35)', thnLabel: 'rgba(254,202,202,0.75)',
+              title: '#047857', sub: '#475569', info: '#0f172a', headText: '#475569', hour: '#1e293b', half: '#64748b', rcd: '#334155', thnText: '#b91c1c',
+              line: 'rgba(100,116,139,0.22)', gridHour: 'rgba(100,116,139,0.30)', gridHalf: 'rgba(100,116,139,0.13)', divider: 'rgba(100,116,139,0.35)', legend: '#475569', foot: '#94a3b8'
+          } : {
+              bg: '#030303', card: '#0a0a0a', head: '#111111', label: '#111111', row: '#0a0a0a', thnRow: 'rgba(127,29,29,0.22)', thnLabel: 'rgba(127,29,29,0.35)',
+              title: '#10b981', sub: '#94a3b8', info: '#e2e8f0', headText: '#94a3b8', hour: '#cbd5e1', half: '#64748b', rcd: '#cbd5e1', thnText: '#ef4444',
+              line: 'rgba(255,255,255,0.08)', gridHour: 'rgba(148,163,184,0.22)', gridHalf: 'rgba(148,163,184,0.09)', divider: 'rgba(255,255,255,0.12)', legend: '#94a3b8', foot: '#475569'
+          };
           const S = 2;                       // resolusi 2x agar tajam saat di-zoom
           const LABEL_W = 90, HOUR_W = 90, PX = HOUR_W / 60, PAD = 24;
           const TITLE_H = 78, HEAD_H = 28, LEGEND_H = 46;
@@ -1621,52 +1630,52 @@
           const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
 
           // Latar
-          c.fillStyle = '#030303'; c.fillRect(0, 0, W, H);
-          rr(PAD / 2, PAD / 2, W - PAD, H - PAD, 16); c.fillStyle = '#0a0a0a'; c.fill();
+          c.fillStyle = P.bg; c.fillRect(0, 0, W, H);
+          rr(PAD / 2, PAD / 2, W - PAD, H - PAD, 16); c.fillStyle = P.card; c.fill();
           c.strokeStyle = 'rgba(16,185,129,0.35)'; c.lineWidth = 1; c.stroke();
 
           // Judul
           const d = formatDate(new Date()); const nowStr = getNowTimeString();
-          c.fillStyle = '#10b981'; c.font = F(900, 26); c.textBaseline = 'alphabetic';
+          c.fillStyle = P.title; c.font = F(900, 26); c.textBaseline = 'alphabetic';
           c.fillText('NERVA', PAD + 6, PAD + 34);
           const nw = c.measureText('NERVA').width;
-          c.fillStyle = '#94a3b8'; c.font = F(700, 13); c.fillText('PCC TARAHAN  •  TIMELINE RANGKAIAN RCD', PAD + 16 + nw, PAD + 33);
-          c.fillStyle = '#e2e8f0'; c.font = F(700, 13);
+          c.fillStyle = P.sub; c.font = F(700, 13); c.fillText('PCC TARAHAN  •  TIMELINE RANGKAIAN RCD', PAD + 16 + nw, PAD + 33);
+          c.fillStyle = P.info; c.font = F(700, 13);
           c.fillText(`${d.dayAndDate}  •  Grup ${group}  •  Gilir ${calculateGilir(nowStr)}  •  Rentang ${pad2(TL.start)}:00–${pad2((TL.start + TL.span) % 24)}:00  •  Update ${nowStr} WIB${operatorName ? '  •  Operator: ' + operatorName : ''}`, PAD + 6, PAD + 58);
 
           const gx = PAD + LABEL_W, gy = PAD + TITLE_H;   // pojok kiri-atas header jam
 
           // Header jam
-          c.fillStyle = '#111111'; c.fillRect(PAD, gy, LABEL_W + gridW, HEAD_H);
-          c.fillStyle = '#94a3b8'; c.font = F(900, 10); c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillStyle = P.head; c.fillRect(PAD, gy, LABEL_W + gridW, HEAD_H);
+          c.fillStyle = P.headText; c.font = F(900, 10); c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText('RCD', PAD + LABEL_W / 2, gy + HEAD_H / 2);
           c.textAlign = 'left';
           HOURS.forEach((hr, i) => {
               const x = gx + i * HOUR_W;
-              c.fillStyle = '#cbd5e1'; c.font = F(900, 11); c.fillText(`${String(hr).padStart(2, '0')}:00`, x + 4, gy + HEAD_H / 2);
-              c.fillStyle = '#64748b'; c.font = F(700, 8); c.fillText(':30', x + HOUR_W / 2 - 6, gy + HEAD_H / 2 + 1);
+              c.fillStyle = P.hour; c.font = F(900, 11); c.fillText(`${String(hr).padStart(2, '0')}:00`, x + 4, gy + HEAD_H / 2);
+              c.fillStyle = P.half; c.font = F(700, 8); c.fillText(':30', x + HOUR_W / 2 - 6, gy + HEAD_H / 2 + 1);
           });
 
           // Baris + grid
           let y = gy + HEAD_H;
           const bodyTop = y;
           rows.forEach(r => {
-              c.fillStyle = r.rcd === 'THN' ? 'rgba(127,29,29,0.22)' : '#0a0a0a'; c.fillRect(gx, y, gridW, r.h);
-              c.fillStyle = r.rcd === 'THN' ? 'rgba(127,29,29,0.35)' : '#111111'; c.fillRect(PAD, y, LABEL_W, r.h);
+              c.fillStyle = r.rcd === 'THN' ? P.thnRow : P.row; c.fillRect(gx, y, gridW, r.h);
+              c.fillStyle = r.rcd === 'THN' ? P.thnLabel : P.label; c.fillRect(PAD, y, LABEL_W, r.h);
               c.textAlign = 'center'; c.textBaseline = 'middle';
-              c.fillStyle = r.rcd === 'THN' ? '#ef4444' : '#cbd5e1'; c.font = F(900, 12);
+              c.fillStyle = r.rcd === 'THN' ? P.thnText : P.rcd; c.font = F(900, 12);
               c.fillText(r.rcd === 'THN' ? 'THN' : `RCD ${r.rcd}`, PAD + LABEL_W / 2, y + r.h / 2 - (r.rcd === 'THN' ? 6 : 0));
-              if (r.rcd === 'THN') { c.fillStyle = 'rgba(239,68,68,0.75)'; c.font = F(700, 8); c.fillText('ANTRE', PAD + LABEL_W / 2, y + r.h / 2 + 8); }
+              if (r.rcd === 'THN') { c.fillStyle = P.thnText; c.font = F(700, 8); c.fillText('ANTRE', PAD + LABEL_W / 2, y + r.h / 2 + 8); }
               c.textAlign = 'left';
-              c.strokeStyle = 'rgba(255,255,255,0.08)'; c.beginPath(); c.moveTo(PAD, y + r.h + 0.5); c.lineTo(gx + gridW, y + r.h + 0.5); c.stroke();
+              c.strokeStyle = P.line; c.beginPath(); c.moveTo(PAD, y + r.h + 0.5); c.lineTo(gx + gridW, y + r.h + 0.5); c.stroke();
               r.y = y; y += r.h;
           });
           for (let i = 0; i <= HOURS.length * 2; i++) {
               const x = gx + i * HOUR_W / 2 + 0.5;
-              c.strokeStyle = i % 2 === 0 ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.09)';
+              c.strokeStyle = i % 2 === 0 ? P.gridHour : P.gridHalf;
               c.beginPath(); c.moveTo(x, gy); c.lineTo(x, y); c.stroke();
           }
-          c.strokeStyle = 'rgba(255,255,255,0.12)'; c.beginPath(); c.moveTo(gx + 0.5, gy); c.lineTo(gx + 0.5, y); c.stroke();
+          c.strokeStyle = P.divider; c.beginPath(); c.moveTo(gx + 0.5, gy); c.lineTo(gx + 0.5, y); c.stroke();
 
           // Semua isi grid dipotong di area grid (balok yang mulai sebelum jam awal tidak menimpa kolom label)
           c.save(); c.beginPath(); c.rect(gx, gy, gridW, y - gy); c.clip();
@@ -1674,7 +1683,7 @@
           if (new Date().getDay() === 5) {
               const fx = gx + timeToAntreanPx('11:30');
               c.fillStyle = 'rgba(100,116,139,0.25)'; c.fillRect(fx, bodyTop, 135, bodyH);
-              c.save(); c.fillStyle = 'rgba(148,163,184,0.7)'; c.font = F(900, 10); c.textAlign = 'center'; c.textBaseline = 'middle';
+              c.save(); c.fillStyle = 'rgba(100,116,139,0.85)'; c.font = F(900, 10); c.textAlign = 'center'; c.textBaseline = 'middle';
               c.fillText('SHALAT JUMAT', fx + 67, bodyTop + bodyH / 2); c.restore();
           }
 
@@ -1714,25 +1723,28 @@
           let lx = PAD + 6; const ly = y + 24;
           [['#1e3a8a', 'PERJALANAN'], ['#dc2626', 'THN ANTRE'], ['#c5f04b', 'BONGKAR'], ['#3f3f46', 'SELESAI'], ['#7c3aed', 'REALISASI ★']].forEach(([col, lbl]) => {
               rr(lx, ly - 6, 12, 12, 3); c.fillStyle = col; c.fill();
-              c.fillStyle = '#94a3b8'; c.font = F(800, 10); c.textBaseline = 'middle'; c.fillText(lbl, lx + 18, ly);
+              c.fillStyle = P.legend; c.font = F(800, 10); c.textBaseline = 'middle'; c.fillText(lbl, lx + 18, ly);
               lx += 36 + c.measureText(lbl).width;
           });
-          c.fillStyle = '#475569'; c.font = F(700, 9); c.textAlign = 'right';
+          c.fillStyle = P.foot; c.font = F(700, 9); c.textAlign = 'right';
           c.fillText('© NERVA Command Center', W - PAD - 6, ly); c.textAlign = 'left';
           return cv;
       };
 
-      const handleDownloadTimeline = async () => {
+      const handleDownloadTimeline = async (modeArg, autoSave = true) => {
+          // Mode gambar: 'light' (siang, bawaan) atau 'dark' (malam); pilihan terakhir diingat
+          const mode = modeArg === 'light' || modeArg === 'dark' ? modeArg : (store.get('nervaExportMode') === 'dark' ? 'dark' : 'light');
+          store.set('nervaExportMode', mode);
           setIsSaving(true);
           try {
               try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
-              const cv = buildTimelineImage();
+              const cv = buildTimelineImage(mode);
               const d = formatDate(new Date());
-              const name = `Timeline_RCD_${d.dateShort.replace(/\//g, '-')}_${getNowTimeString().replace(':', '')}_Gilir${calculateGilir(getNowTimeString())}.png`;
+              const name = `Timeline_RCD_${d.dateShort.replace(/\//g, '-')}_${getNowTimeString().replace(':', '')}_Gilir${calculateGilir(getNowTimeString())}_${mode === 'dark' ? 'Malam' : 'Siang'}.png`;
               const url = cv.toDataURL('image/png');
               const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
-              // Coba unduh langsung
-              try {
+              // Coba unduh langsung (ganti mode di pratinjau tidak mengunduh ulang)
+              if (autoSave) try {
                   const href = blob ? URL.createObjectURL(blob) : url;
                   const a = document.createElement('a'); a.href = href; a.download = name;
                   document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1742,7 +1754,7 @@
               // posisi garis "sekarang" relatif terhadap lebar gambar (untuk zoom otomatis ke jam sekarang)
               const nowRatio = (24 + 90 + timeToAntreanPx(getNowTimeString())) / (cv.width / 2);
               setExportZoom(false);
-              setExportImg({ url, name, blob, nowRatio });
+              setExportImg({ url, name, blob, nowRatio, mode });
           } catch (e) {
               setModal({ show: true, msg: '⚠️ Gagal membuat gambar timeline.' });
           } finally {
@@ -3245,7 +3257,12 @@
                                   </div>
                                   <button onClick={() => setExportImg(null)} className="w-10 h-10 bg-white/10 hover:bg-emerald-600 text-white rounded-xl flex items-center justify-center active:scale-95 transition-all shrink-0"><Icons.Cross className="w-5 h-5" /></button>
                               </div>
-                              <div ref={exportScrollRef} className={`flex-1 min-h-0 overflow-auto custom-scrollbar rounded-2xl border border-emerald-500/20 bg-[#0a0a0a] flex ${exportZoom ? 'items-start' : 'items-center'}`}>
+                              <div className="grid grid-cols-2 gap-1 p-1 mb-3 rounded-xl bg-white/10">
+                                  {[['light', '☀️ Siang'], ['dark', '🌙 Malam']].map(([m, lbl]) => (
+                                      <button key={m} onClick={() => { if (exportImg.mode !== m) handleDownloadTimeline(m, false); }} className={`py-2 rounded-lg text-xs font-black transition-colors ${exportImg.mode === m ? 'bg-white text-slate-900' : 'text-slate-300'}`}>{lbl}</button>
+                                  ))}
+                              </div>
+                              <div ref={exportScrollRef} className={`flex-1 min-h-0 overflow-auto custom-scrollbar rounded-2xl border border-emerald-500/20 ${exportImg.mode === 'light' ? 'bg-[#eef2f7]' : 'bg-[#0a0a0a]'} flex ${exportZoom ? 'items-start' : 'items-center'}`}>
                                   <img src={exportImg.url} alt="Timeline RCD" onClick={() => setExportZoom(z => !z)} className={`h-auto cursor-zoom-in ${exportZoom ? 'max-w-none cursor-zoom-out' : 'w-full'}`} style={exportZoom ? { width: '1600px' } : undefined} />
                               </div>
                               <p className="text-[10px] text-center text-emerald-400 font-bold mt-2">{exportZoom ? 'Ketuk gambar untuk lihat utuh' : 'Ketuk gambar untuk perbesar (fokus jam sekarang)'}</p>
